@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Res,
 } from '@nestjs/common';
 import {
   ApiOperation,
@@ -15,6 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { ProblemDetailsDto } from '../common/dto/problem-details.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
@@ -48,8 +50,13 @@ export class OrdersController {
     description: 'Salah satu menu_id tidak ditemukan (transaksi di-rollback)',
     type: ProblemDetailsDto,
   })
-  async create(@Body() dto: CreateOrderDto): Promise<Order> {
-    return this.ordersService.create(dto);
+  async create(
+    @Body() dto: CreateOrderDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<Order> {
+    const created = await this.ordersService.create(dto);
+    res.location(`/api/v1/orders/${created.id}`);
+    return created;
   }
 
   @Get()

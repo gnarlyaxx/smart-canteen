@@ -60,13 +60,24 @@ export class MenusController {
 
   @Get(':id')
   @ApiOperation({
-    summary: 'Mengambil detail menu berdasarkan ID (menyertakan header ETag)',
+    summary:
+      'Mengambil detail menu berdasarkan ID (menyertakan header ETag & mendukung Conditional GET If-None-Match)',
   })
   @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiHeader({
+    name: 'If-None-Match',
+    required: false,
+    description:
+      'Nilai ETag cache client (contoh: "v1"). Jika belum berubah, server mengembalikan 304 Not Modified tanpa body.',
+  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Detail menu berhasil ditemukan (disertai header ETag)',
     type: Menu,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_MODIFIED,
+    description: 'Representasi menu belum berubah sejak ETag pada If-None-Match',
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -75,11 +86,17 @@ export class MenusController {
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
+    @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<Menu> {
+  ): Promise<Menu | undefined> {
     const menu = await this.menusService.findOne(id);
-    res.setHeader('ETag', this.menusService.formatEtag(menu));
+    const etag = this.menusService.formatEtag(menu);
+    res.setHeader('ETag', etag);
     res.setHeader('Cache-Control', 'private, max-age=30');
+    if (this.menusService.matchesEtag(menu, ifNoneMatch)) {
+      res.status(HttpStatus.NOT_MODIFIED);
+      return undefined;
+    }
     return menu;
   }
 
@@ -111,6 +128,7 @@ export class MenusController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<Menu> {
     const created = await this.menusService.create(dto);
+    res.location(`/api/v1/menus/${created.id}`);
     res.setHeader('ETag', this.menusService.formatEtag(created));
     return created;
   }

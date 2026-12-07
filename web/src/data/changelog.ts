@@ -11,6 +11,20 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v1.2.0',
+    date: '2026-12-07',
+    summary:
+      'Penyelarasan penuh dengan Buku Ajar Pertemuan 3–7: Conditional GET 304, header Location 201, Integration Test Repository, Postman Collection, dan GitHub Actions CI.',
+    sections: {
+      Added: [
+        'Conditional GET If-None-Match → 304 Not Modified pada GET /api/v1/menus/:id beserta demo sekali klik di halaman /api-lab.',
+        'Header Location pada respons 201 Created di endpoint POST stalls, menus, dan orders.',
+        'Repository Integration Test (src/menus/menus.repository.int-spec.ts) dan skrip npm run test:int untuk melengkapi Unit + Integration + E2E Test.',
+        'Postman Collection + Environment di folder postman/ (siap Newman CLI) dan workflow CI GitHub Actions (.github/workflows/ci.yml).',
+      ],
+    },
+  },
+  {
     version: 'v1.1.0',
     date: '2026-12-07',
     summary:

@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiOperation,
@@ -17,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { ProblemDetailsDto } from '../common/dto/problem-details.dto';
 import { CreateStallDto } from './dto/create-stall.dto';
 import { FilterStallDto } from './dto/filter-stall.dto';
@@ -66,8 +68,13 @@ export class StallsController {
     description: 'Nama stan sudah digunakan',
     type: ProblemDetailsDto,
   })
-  async create(@Body() dto: CreateStallDto): Promise<Stall> {
-    return this.stallsService.create(dto);
+  async create(
+    @Body() dto: CreateStallDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<Stall> {
+    const created = await this.stallsService.create(dto);
+    res.location(`/api/v1/stalls/${created.id}`);
+    return created;
   }
 
   @Get(':id')

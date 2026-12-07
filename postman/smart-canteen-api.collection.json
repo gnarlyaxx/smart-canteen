@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "Smart Canteen REST API v1",
+    "description": "Postman Collection untuk pengujian kontrak REST API Pertemuan 2-7 via Postman atau Newman CLI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET List Menus (Filter, Pagination, Tie-breaker Sort)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Memiliki data dan meta pagination', () => {",
+              "  pm.expect(json).to.have.property('data');",
+              "  pm.expect(json).to.have.property('meta');",
+              "});",
+              "if (json.data.length > 0) {",
+              "  pm.environment.set('sampleMenuId', json.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/menus?page=1&limit=5&sort=price:asc,id:asc"
+      }
+    },
+    {
+      "name": "2. GET Menu Detail (ETag & Cache-Control)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const etag = pm.response.headers.get('ETag');",
+              "pm.test('Header ETag tersedia', () => pm.expect(etag).to.be.a('string'));",
+              "pm.environment.set('sampleMenuEtag', etag);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/menus/{{sampleMenuId}}"
+      }
+    },
+    {
+      "name": "3. Conditional GET Menu (If-None-Match -> 304 Not Modified)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 304 Not Modified', () => pm.response.to.have.status(304));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "If-None-Match", "value": "{{sampleMenuEtag}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/menus/{{sampleMenuId}}"
+      }
+    },
+    {
+      "name": "4. PATCH Menu Stale ETag (If-Match -> 412 Precondition Failed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 412 Precondition Failed', () => pm.response.to.have.status(412));",
+              "pm.test('Content-Type application/problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "If-Match", "value": "\"v0\"" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": 17000}"
+        },
+        "url": "{{baseUrl}}/api/v1/menus/{{sampleMenuId}}"
+      }
+    },
+    {
+      "name": "5. POST Menu Invalid Price (400 Problem Details)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Format Problem Details RFC 9457', () => {",
+              "  pm.expect(body).to.include.keys('type', 'title', 'status', 'detail', 'instance');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"stall_id\": 1, \"name\": \"Menu Gagal Validasi\", \"category\": \"snack\", \"price\": -5000, \"stock\": 5}"
+        },
+        "url": "{{baseUrl}}/api/v1/menus"
+      }
+    },
+    {
+      "name": "6. GET Unknown Menu (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/menus/99999"
+      }
+    }
+  ]
+}

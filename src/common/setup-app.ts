@@ -24,8 +24,8 @@ export function configureApp(
   app.enableCors({
     origin: allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Accept', 'If-Match'],
-    exposedHeaders: ['ETag', 'Cache-Control'],
+    allowedHeaders: ['Content-Type', 'Accept', 'If-Match', 'If-None-Match'],
+    exposedHeaders: ['ETag', 'Cache-Control', 'Location'],
   });
 
   app.setGlobalPrefix('api');

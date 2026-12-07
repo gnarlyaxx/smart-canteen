@@ -62,6 +62,7 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   ifMatch?: string;
+  ifNoneMatch?: string;
 }
 
 export async function apiRequest<T>(
@@ -80,6 +81,9 @@ export async function apiRequest<T>(
   if (options.ifMatch) {
     requestHeaders['If-Match'] = options.ifMatch;
   }
+  if (options.ifNoneMatch) {
+    requestHeaders['If-None-Match'] = options.ifNoneMatch;
+  }
 
   const startedAt = performance.now();
   const response = await fetch(url, {
@@ -93,12 +97,14 @@ export async function apiRequest<T>(
   const etag = response.headers.get('etag');
   const cacheControl = response.headers.get('cache-control');
   const contentType = response.headers.get('content-type');
+  const location = response.headers.get('location');
   if (contentType) responseHeaders['Content-Type'] = contentType;
   if (etag) responseHeaders['ETag'] = etag;
   if (cacheControl) responseHeaders['Cache-Control'] = cacheControl;
+  if (location) responseHeaders['Location'] = location;
 
   let parsedBody: unknown = undefined;
-  if (response.status !== 204) {
+  if (response.status !== 204 && response.status !== 304) {
     const rawText = await response.text();
     if (rawText) {
       try {
@@ -123,7 +129,7 @@ export async function apiRequest<T>(
   };
   recordTrace(trace);
 
-  if (!response.ok) {
+  if (!response.ok && response.status !== 304) {
     const problem: ProblemDetails =
       parsedBody &&
       typeof parsedBody === 'object' &&

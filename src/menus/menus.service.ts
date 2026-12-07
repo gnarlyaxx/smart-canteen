@@ -22,6 +22,16 @@ export class MenusService {
     return `"v${menu.version}"`;
   }
 
+  matchesEtag(menu: Menu, headerValue?: string): boolean {
+    if (!headerValue || headerValue.trim() === '') {
+      return false;
+    }
+    const currentVersionTag = `v${menu.version}`;
+    return headerValue
+      .split(',')
+      .some((candidate) => this.normalizeEtag(candidate) === currentVersionTag);
+  }
+
   private normalizeEtag(etag: string): string {
     return etag.trim().replace(/^W\//i, '').replace(/^"|"$/g, '');
   }

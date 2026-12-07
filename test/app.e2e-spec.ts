@@ -58,6 +58,7 @@ describe('Smart Canteen REST API (E2E Testing - Pertemuan 5, 6, 7)', () => {
 
       expect(res.body.id).toBeDefined();
       expect(res.body.name).toBe('Kantin Nusantara Gedung A');
+      expect(res.headers['location']).toBe(`/api/v1/stalls/${res.body.id}`);
       stallId = res.body.id;
     });
 
@@ -131,6 +132,16 @@ describe('Smart Canteen REST API (E2E Testing - Pertemuan 5, 6, 7)', () => {
       expect(res.headers['etag']).toBe('"v1"');
       expect(res.headers['cache-control']).toBe('private, max-age=30');
       initialMenuEtag = res.headers['etag'];
+    });
+
+    it('GET /api/v1/menus/:id dengan If-None-Match cocok -> 304 Not Modified tanpa body', async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/api/v1/menus/${menuMakananId}`)
+        .set('If-None-Match', initialMenuEtag)
+        .expect(304);
+
+      expect(res.headers['etag']).toBe('"v1"');
+      expect(res.text).toBe('');
     });
 
     it('GET /api/v1/menus?search=nasi -> 200 OK (Pencarian Nama Menu Case-Insensitive)', async () => {

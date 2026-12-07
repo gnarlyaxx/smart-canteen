@@ -1,0 +1,23 @@
+{
+  "name": "Smart Canteen Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "sampleMenuId",
+      "value": "1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "sampleMenuEtag",
+      "value": "\"v1\"",
+      "type": "default",
+      "enabled": true
+    }
+  ]
+}

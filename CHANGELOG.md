@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.2.0] - 2026-12-07
+### Added
+- Conditional GET `If-None-Match` → `304 Not Modified` pada `GET /api/v1/menus/:id` beserta skenario demo di halaman `/api-lab`.
+- Header `Location` pada respons `201 Created` untuk `POST /api/v1/stalls`, `POST /api/v1/menus`, dan `POST /api/v1/orders`.
+- Repository Integration Test (`src/menus/menus.repository.int-spec.ts`) beserta skrip `npm run test:int` untuk melengkapi piramida pengujian (Unit + Integration + E2E).
+- Artefak Postman Collection & Local Environment (`postman/`) untuk Newman CLI serta pipeline GitHub Actions CI (`.github/workflows/ci.yml`).
+
 ## [v1.1.0] - 2026-12-07
 ### Added
 - Aplikasi web klien Smart Canteen (Vite + React + TypeScript) di folder `web/` mencakup halaman Kasir & Katalog Menu (`/`), Kelola Stan (`/stalls`), Antrean Dapur (`/orders`), Laboratorium Uji Kontrak API (`/api-lab`), dan Riwayat Versi (`/changelog`).

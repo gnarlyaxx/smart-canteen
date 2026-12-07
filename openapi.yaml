@@ -293,6 +293,13 @@ paths:
           schema:
             example: 1
             type: number
+        - name: If-None-Match
+          in: header
+          description: 'Nilai ETag cache client (contoh: "v1"). Jika belum berubah, server
+            mengembalikan 304 Not Modified tanpa body.'
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: Detail menu berhasil ditemukan (disertai header ETag)
@@ -300,13 +307,16 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Menu"
+        "304":
+          description: Representasi menu belum berubah sejak ETag pada If-None-Match
         "404":
           description: Menu tidak ditemukan
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailsDto"
-      summary: Mengambil detail menu berdasarkan ID (menyertakan header ETag)
+      summary: Mengambil detail menu berdasarkan ID (menyertakan header ETag &
+        mendukung Conditional GET If-None-Match)
       tags:
         - Menus
     put:

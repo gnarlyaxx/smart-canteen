@@ -16,6 +16,44 @@ export function ApiLabPage() {
   const [runningId, setRunningId] = useState<string | null>(null);
   const [output, setOutput] = useState<LabRunOutput | null>(null);
 
+  async function runConditionalGetDemo() {
+    setRunningId('conditional');
+    const steps: LabRunOutput['steps'] = [];
+    try {
+      const listRes = await canteenApi.listMenus({ page: 1, limit: 1 });
+      const targetMenu = listRes.payload.data[0];
+      if (!targetMenu) return;
+
+      const firstGet = await canteenApi.getMenu(targetMenu.id);
+      const etag = firstGet.etag ?? `"v${firstGet.payload.version}"`;
+      steps.push({
+        label: `1. GET pertama menu #${targetMenu.id} → HTTP 200 + ETag ${etag}`,
+        trace: firstGet.trace,
+      });
+
+      const secondGet = await apiRequest(`/api/v1/menus/${targetMenu.id}`, {
+        method: 'GET',
+        ifNoneMatch: etag,
+      });
+      steps.push({
+        label: `2. GET ulang dengan If-None-Match: ${etag} → HTTP ${secondGet.status} (tanpa body)`,
+        trace: secondGet.trace,
+      });
+
+      setOutput({
+        scenarioTitle: 'Demo Conditional GET & Cache Validation (Pertemuan 3 & 4)',
+        summary:
+          secondGet.status === 304
+            ? `Server mengenali ETag ${etag} belum berubah dan mengembalikan 304 Not Modified tanpa mengirim ulang body JSON, menghemat bandwidth.`
+            : `Server mengembalikan status ${secondGet.status}.`,
+        passedExpectation: secondGet.status === 304,
+        steps,
+      });
+    } finally {
+      setRunningId(null);
+    }
+  }
+
   async function runEtagConflictDemo() {
     setRunningId('etag');
     const steps: LabRunOutput['steps'] = [];
@@ -242,6 +280,28 @@ export function ApiLabPage() {
         </div>
 
         <div className="scenario-list">
+          <div className="scenario-row">
+            <div>
+              <div className="scenario-head">
+                <span className="status-chip status-ok mono">304</span>
+                <strong>Conditional GET (If-None-Match &amp; Cache Validation)</strong>
+              </div>
+              <p className="muted">
+                GET detail menu lalu ulangi dengan header{' '}
+                <code className="mono">If-None-Match</code> yang cocok agar server membalas
+                304 tanpa body.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              disabled={runningId !== null}
+              onClick={() => void runConditionalGetDemo()}
+            >
+              {runningId === 'conditional' ? 'Menjalankan...' : 'Jalankan Uji'}
+            </button>
+          </div>
+
           <div className="scenario-row">
             <div>
               <div className="scenario-head">

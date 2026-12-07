@@ -1,0 +1,43 @@
+name: CI — Build, Test & OpenAPI Verification
+
+on:
+  push:
+    branches: ['main', 'v*']
+  pull_request:
+    branches: ['main']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Lint & build backend
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Run Unit, Integration & E2E tests
+        run: |
+          npm test
+          npm run test:int
+          npm run test:e2e
+
+      - name: Verify OpenAPI specification exists
+        run: test -s openapi.yaml
+
+      - name: Install & build web client
+        run: |
+          npm --prefix web ci
+          npm run web:build
