@@ -29,6 +29,11 @@ export class MenusRepository {
 
     const qb = this.ormRepo.createQueryBuilder('menu');
 
+    if (queryDto.search && queryDto.search.trim().length > 0) {
+      qb.andWhere('LOWER(menu.name) LIKE :searchPattern', {
+        searchPattern: `%${queryDto.search.trim().toLowerCase()}%`,
+      });
+    }
     if (queryDto.category) {
       qb.andWhere('menu.category = :category', { category: queryDto.category });
     }

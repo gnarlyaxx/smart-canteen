@@ -52,7 +52,9 @@ export class MenusController {
   })
   async findAll(
     @Query() queryDto: QueryMenuDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<PaginatedMenuResponseDto> {
+    res.setHeader('Cache-Control', 'private, max-age=30');
     return this.menusService.findAll(queryDto);
   }
 
@@ -77,6 +79,7 @@ export class MenusController {
   ): Promise<Menu> {
     const menu = await this.menusService.findOne(id);
     res.setHeader('ETag', this.menusService.formatEtag(menu));
+    res.setHeader('Cache-Control', 'private, max-age=30');
     return menu;
   }
 
@@ -149,7 +152,7 @@ export class MenusController {
   })
   async updatePut(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateMenuDto,
+    @Body() dto: CreateMenuDto,
     @Headers('if-match') ifMatch: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<Menu> {

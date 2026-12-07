@@ -12,7 +12,7 @@ export class OrdersRepository {
 
   async findAll(): Promise<Order[]> {
     return this.ormRepo.find({
-      relations: { items: true },
+      relations: { items: { menu: true } },
       order: { created_at: 'DESC', id: 'ASC' },
     });
   }
@@ -20,7 +20,7 @@ export class OrdersRepository {
   async findById(id: number): Promise<Order | null> {
     return this.ormRepo.findOne({
       where: { id },
-      relations: { items: true },
+      relations: { items: { menu: true } },
     });
   }
 

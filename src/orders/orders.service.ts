@@ -56,6 +56,12 @@ export class OrdersService {
           );
         }
 
+        if (!menu.is_available) {
+          throw new BadRequestException(
+            `Menu '${menu.name}' sedang tidak tersedia untuk dipesan`,
+          );
+        }
+
         if (menu.stock < itemDto.quantity) {
           throw new BadRequestException(
             `Stok menu tidak mencukupi untuk '${menu.name}' (tersedia: ${menu.stock}, diminta: ${itemDto.quantity})`,

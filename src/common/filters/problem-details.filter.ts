@@ -4,6 +4,7 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { QueryFailedError } from 'typeorm';
@@ -42,6 +43,8 @@ const STATUS_ERROR_MAP: Record<number, ErrorMetadata> = {
 
 @Catch()
 export class ProblemDetailsExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ProblemDetailsExceptionFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -97,11 +100,17 @@ export class ProblemDetailsExceptionFilter implements ExceptionFilter {
         driverError?.code === '23503' ||
         errorMsg.includes('FOREIGN KEY constraint failed')
       ) {
-        status = HttpStatus.BAD_REQUEST;
-        detail = 'Referensi relasi data (foreign key) tidak valid';
+        if (request.method === 'DELETE') {
+          status = HttpStatus.CONFLICT;
+          detail =
+            'Data tidak dapat dihapus karena masih direferensikan oleh data transaksi lain';
+        } else {
+          status = HttpStatus.BAD_REQUEST;
+          detail = 'Referensi relasi data (foreign key) tidak valid';
+        }
       }
     } else if (exception instanceof Error) {
-      detail = exception.message;
+      this.logger.error(exception.message, exception.stack);
     }
 
     const mapped = STATUS_ERROR_MAP[status] ?? {

@@ -6,6 +6,14 @@ import { Menu } from '../entities/menu.entity';
 
 export class QueryMenuDto {
   @ApiPropertyOptional({
+    example: 'nasi goreng',
+    description: 'Pencarian nama menu (case-insensitive)',
+  })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiPropertyOptional({
     example: 'makanan',
     enum: ['makanan', 'minuman', 'snack'],
     description: 'Filter berdasarkan kategori menu',

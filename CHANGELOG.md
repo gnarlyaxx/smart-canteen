@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.1.0] - 2026-12-07
+### Added
+- Aplikasi web klien Smart Canteen (Vite + React + TypeScript) di folder `web/` mencakup halaman Kasir & Katalog Menu (`/`), Kelola Stan (`/stalls`), Antrean Dapur (`/orders`), Laboratorium Uji Kontrak API (`/api-lab`), dan Riwayat Versi (`/changelog`).
+- Panel HTTP Activity Inspector di antarmuka web untuk memantau method, URI, status code, header `ETag`/`Cache-Control`, serta payload RFC 9457 Problem Details secara langsung.
+- Parameter query pencarian nama menu (`?search=`) pada `GET /api/v1/menus` dan skrip seed data kantin (`npm run seed`).
+- Header `Cache-Control: private, max-age=30` pada endpoint `GET` menu serta berkas `.env.example`.
+
+### Changed
+- Mengaktifkan CORS terkontrol dengan `exposedHeaders` (`ETag`, `Cache-Control`) di `src/common/setup-app.ts`.
+- Memperketat `PUT /api/v1/menus/:id` menggunakan `CreateMenuDto` agar semantik *full replacement* berbeda tegas dari `PATCH`.
+- Menyertakan relasi `menu` pada setiap item pesanan di `GET /api/v1/orders` dan `GET /api/v1/orders/:id`.
+
+### Fixed
+- Menambahkan validasi status `is_available` menu di dalam transaksi `POST /api/v1/orders` agar menu nonaktif memicu rollback.
+- Menyembunyikan pesan error internal pada status `500` dan memetakan konflik hapus *foreign key* ke `409 Conflict` pada `ProblemDetailsExceptionFilter`.
+
 ## [v1.0.1] - 2026-11-08
 ### Fixed
 - Mengaktifkan `synchronize: true` secara default pada konfigurasi TypeORM di `src/app.module.ts` dan `.env` serta menambahkan klausa `IF NOT EXISTS` pada file migration agar tabel `stalls`, `menus`, `orders`, dan `order_items` otomatis terbentuk di PostgreSQL tanpa error 500.

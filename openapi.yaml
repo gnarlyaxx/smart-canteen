@@ -166,6 +166,13 @@ paths:
         pagination (page & limit), serta sorting dengan tie-breaker id:asc.
       operationId: MenusController_findAll_v1
       parameters:
+        - name: search
+          required: false
+          in: query
+          description: Pencarian nama menu (case-insensitive)
+          schema:
+            example: nasi goreng
+            type: string
         - name: category
           required: false
           in: query
@@ -322,7 +329,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateMenuDto"
+              $ref: "#/components/schemas/CreateMenuDto"
       responses:
         "200":
           description: Menu berhasil diperbarui

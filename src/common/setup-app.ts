@@ -13,6 +13,21 @@ export function configureApp(
   app: INestApplication,
   options: { exportOpenApiYaml?: boolean } = { exportOpenApiYaml: true },
 ): OpenAPIObject {
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ??
+    'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Accept', 'If-Match'],
+    exposedHeaders: ['ETag', 'Cache-Control'],
+  });
+
   app.setGlobalPrefix('api');
 
   app.enableVersioning({

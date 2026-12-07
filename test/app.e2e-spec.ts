@@ -129,7 +129,17 @@ describe('Smart Canteen REST API (E2E Testing - Pertemuan 5, 6, 7)', () => {
 
       expect(res.headers['etag']).toBeDefined();
       expect(res.headers['etag']).toBe('"v1"');
+      expect(res.headers['cache-control']).toBe('private, max-age=30');
       initialMenuEtag = res.headers['etag'];
+    });
+
+    it('GET /api/v1/menus?search=nasi -> 200 OK (Pencarian Nama Menu Case-Insensitive)', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/menus?search=nasi')
+        .expect(200);
+
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0].name).toBe('Nasi Goreng Kampus Spesial');
     });
 
     it('PATCH /api/v1/menus/:id -> 200 OK saat header If-Match cocok dengan ETag saat ini', async () => {
